@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Found Luggage / 失物联系</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a202c;
+      --subtext: #4a5568;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --btn-bg: #f8fafc;
+      --accent-bg: #eff6ff;
+      --accent-text: #1e40af;
+      --toast-bg: #1f2937;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --subtext: #94a3b8;
+        --border: #334155;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --btn-bg: #0f172a;
+        --accent-bg: #1e3a8a;
+        --accent-text: #dbeafe;
+        --toast-bg: #334155;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      background: var(--accent-bg);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--subtext);
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .message-box {
+      background: var(--btn-bg);
+      border-left: 4px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .message-box p + p {
+      margin-top: 10px;
+      color: var(--subtext);
+      font-size: 14px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--subtext);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.1s ease, border-color 0.2s ease;
+    }
+
+    .contact-item:active {
+      transform: scale(0.98);
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .contact-label {
+      font-size: 12px;
+      color: var(--subtext);
+      font-weight: 500;
+    }
+
+    .contact-value {
+      font-size: 16px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .action-tag {
+      flex-shrink: 0;
+      margin-left: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--subtext);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--toast-bg);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <span class="badge" id="badge-text">🎒 Lost & Found / 失物联系</span>
+      <button class="lang-btn" onclick="toggleLang()" id="lang-switch">EN / 中文</button>
+    </div>
+
+    <h1 id="owner-title">Hi, I'm Jerry (Ruidong)</h1>
+
+    <div class="message-box">
+      <p id="msg-primary">
+        If you found this bag, thank you so much for your kindness! Please contact me via any method below—I will arrange pickup or shipping immediately and gladly offer a reward.
+      </p>
+      <p id="msg-secondary">
+        如果您捡到了这个背包，非常感谢您的善意！请通过下方任意方式联系我，我会第一时间安排取回或邮寄，并致以酬谢。
+      </p>
+    </div>
+
+    <div class="section-title" id="contact-header">Contact Information / 联系方式</div>
+
+    <div class="contact-list">
+      <!-- 1. 美国电话 (可点击直接拨号或发短信) -->
+      <a class="contact-item" href="tel:+1XXXXXXXXXX">
+        <div class="contact-info">
+          <span class="contact-label">US Phone / 美国电话 (Call / SMS)</span>
+          <span class="contact-value">+1 (314) 309-6907</span>
+        </div>
+        <span class="action-tag">Call 拨打</span>
+      </a>
+
+      <!-- 2. 中国电话 (如暂时不用可删除此块) -->
+      <a class="contact-item" href="tel:+861XXXXXXXXXX">
+        <div class="contact-info">
+          <span class="contact-label">China Phone / 国内电话</span>
+          <span class="contact-value">+86 195-5980-6191</span>
+        </div>
+        <span class="action-tag">Call 拨打</span>
+      </a>
+
+      <!-- 3. 微信 (一键复制) -->
+      <div class="contact-item" onclick="copyText('your_wechat_id', 'WeChat ID copied / 微信号已复制')" style="cursor: pointer;">
+        <div class="contact-info">
+          <span class="contact-label">WeChat / 微信</span>
+          <span class="contact-value" id="wechat-val">rivereast_j</span>
+        </div>
+        <button class="action-tag" type="button">Copy 复制</button>
+      </div>
+
+      <!-- 4. 电子邮箱 -->
+      <a class="contact-item" href="mailto:your.email@example.com?subject=Found%20Your%20Backpack">
+        <div class="contact-info">
+          <span class="contact-label">Email / 电子邮箱</span>
+          <span class="contact-value">jiangruidong@outlook.com</span>
+        </div>
+        <span class="action-tag">Email 发邮件</span>
+      </a>
+    </div>
+
+    <div class="footer" id="footer-note">
+      Thank you for helping this bag find its way home. / 感谢助它回家。
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    // 支持点击右上角切换纯英文 / 纯中文 / 双语模式
+    let mode = 'bilingual'; // 'bilingual' | 'en' | 'zh'
+
+    const content = {
+      bilingual: {
+        badge: '🎒 失物联系 / Lost & Found',
+        title: "你好我是江瑞东 Hi, I'm Jerry",
+        msg1: "如果您捡到了这个背包，非常感谢您的善意！请通过下方任意方式联系我，我会第一时间安排取回或邮寄，并致以酬谢。",
+        msg2: "If you found this bag, thank you so much for your kindness! Please contact me via any method below—I will arrange pickup or shipping immediately and gladly offer a reward.",
+        header: "联系方式 / Contact Information",
+        footer: "感谢助它回家。/ Thank you for helping this bag find its way home. "
+      },
+      en: {
+        badge: '🎒 Lost & Found',
+        title: "Hi, I'm Jerry (Ruidong)",
+        msg1: "If you found this bag, thank you so much for your kindness! Please contact me via any method below—I will arrange pickup or shipping immediately and gladly offer a reward.",
+        msg2: "",
+        header: "Contact Information",
+        footer: "Thank you for helping this bag find its way home."
+      },
+      zh: {
+        badge: '🎒 失物联系',
+        title: "您好，我是江瑞东",
+        msg1: "如果您捡到了这个背包，非常感谢您的善意！请通过下方任意方式联系我，我会第一时间安排取回或邮寄，并致以酬谢。",
+        msg2: "",
+        header: "联系方式",
+        footer: "非常感谢您的热心帮助！"
+      }
+    };
+
+    function toggleLang() {
+      if (mode === 'bilingual') mode = 'en';
+      else if (mode === 'en') mode = 'zh';
+      else mode = 'bilingual';
+
+      const data = content[mode];
+      document.getElementById('badge-text').innerText = data.badge;
+      document.getElementById('owner-title').innerText = data.title;
+      document.getElementById('msg-primary').innerText = data.msg1;
+      const msg2El = document.getElementById('msg-secondary');
+      msg2El.innerText = data.msg2;
+      msg2El.style.display = data.msg2 ? 'block' : 'none';
+      document.getElementById('contact-header').innerText = data.header;
+      document.getElementById('footer-note').innerText = data.footer;
+    }
+
+    function copyText(text, toastMsg) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg));
+      } else {
+        const input = document.createElement('input');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+        showToast(toastMsg);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+  </script>
+</body>
+</html>
